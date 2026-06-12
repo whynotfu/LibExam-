@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Электронная библиотека{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4 text-center">Регистрация</h4>
+                <form method="post" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Фамилия <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="last_name" name="last_name"
+                                   value="{{ form.get('last_name', '') }}" required autofocus>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">Имя <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="first_name" name="first_name"
+                                   value="{{ form.get('first_name', '') }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="middle_name" class="form-label">Отчество</label>
+                        <input type="text" class="form-control" id="middle_name" name="middle_name"
+                               value="{{ form.get('middle_name', '') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="login" class="form-label">Логин <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="login" name="login"
+                               value="{{ form.get('login', '') }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               minlength="6" required>
+                        <div class="form-text">Не менее 6 символов.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password2" class="form-label">Повторите пароль <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password2" name="password2" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                </form>
+                <hr>
+                <p class="text-center mb-0 small">
+                    Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

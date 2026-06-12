@@ -1,0 +1,145 @@
+{% macro book_form(form_data, genres, selected_genres, is_add=False, cover=None) %}
+<div class="mb-3">
+    <label for="title" class="form-label">Название <span class="text-danger">*</span></label>
+    <input type="text" class="form-control" id="title" name="title"
+           value="{{ form_data.get('title', '') }}" required>
+</div>
+
+<div class="mb-3">
+    <label for="author" class="form-label">Автор <span class="text-danger">*</span></label>
+    <input type="text" class="form-control" id="author" name="author"
+           value="{{ form_data.get('author', '') }}" required>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label for="year" class="form-label">Год издания <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="year" name="year"
+               value="{{ form_data.get('year', '') }}" min="1000" max="2100" required>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="pages" class="form-label">Объём (страниц) <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="pages" name="pages"
+               value="{{ form_data.get('pages', '') }}" min="1" required>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label for="publisher" class="form-label">Издательство <span class="text-danger">*</span></label>
+    <input type="text" class="form-control" id="publisher" name="publisher"
+           value="{{ form_data.get('publisher', '') }}" required>
+</div>
+
+<div class="mb-3">
+    <label for="genres" class="form-label">Жанры</label>
+    <select class="form-select" id="genres" name="genres" multiple size="5">
+        {% for genre in genres %}
+            <option value="{{ genre.id }}"
+                {% if genre.id|string in selected_genres %}selected{% endif %}>
+                {{ genre.name }}
+            </option>
+        {% endfor %}
+    </select>
+    <div class="form-text">Удерживайте Ctrl (Cmd на Mac) для выбора нескольких жанров.</div>
+</div>
+
+<div class="mb-3">
+    <label for="description" class="form-label">Краткое описание <span class="text-danger">*</span></label>
+    <textarea class="form-control" id="description" name="description" rows="6">{{ form_data.get('description', '') }}</textarea>
+    <div class="form-text">Поддерживается разметка Markdown.</div>
+</div>
+
+{# ── COVER BLOCK ─────────────────────────────────────────────── #}
+<div class="mb-3">
+    <label class="form-label">
+        Обложка{% if is_add %} <span class="text-danger">*</span>{% else %} <span class="text-muted">(оставьте пустым, чтобы не менять)</span>{% endif %}
+    </label>
+
+    {% if not is_add and cover %}
+    <div class="mb-2 d-flex align-items-center gap-3">
+        <img src="{{ url_for('static', filename='covers/' ~ cover.filename) }}"
+             alt="Текущая обложка"
+             style="height:80px;border-radius:6px;border:2px solid var(--c-border);object-fit:cover">
+        <span class="text-muted small">Текущая обложка</span>
+    </div>
+    {% endif %}
+
+    {# Source toggle #}
+    <div class="btn-group w-100 mb-2" role="group" id="cover-source-group">
+        <input type="radio" class="btn-check" name="cover_source" id="cs_file" value="file" autocomplete="off" checked>
+        <label class="btn btn-outline-secondary" for="cs_file">
+            <i class="bi bi-upload me-1"></i>Загрузить файл
+        </label>
+        <input type="radio" class="btn-check" name="cover_source" id="cs_url" value="url" autocomplete="off">
+        <label class="btn btn-outline-secondary" for="cs_url">
+            <i class="bi bi-link-45deg me-1"></i>По ссылке (URL)
+        </label>
+    </div>
+
+    {# File upload panel #}
+    <div id="cover-file-panel">
+        <input type="file" class="form-control" id="cover" name="cover" accept="image/*">
+        <div class="form-text">JPEG, PNG, GIF или WebP, до 5 МБ.</div>
+    </div>
+
+    {# URL panel #}
+    <div id="cover-url-panel" style="display:none">
+        <input type="url" class="form-control" id="cover_url" name="cover_url"
+               placeholder="https://example.com/cover.jpg"
+               value="{{ form_data.get('cover_url', '') }}">
+        <div class="form-text">Прямая ссылка на изображение (JPEG, PNG, GIF, WebP).</div>
+        <div id="cover-url-preview" class="mt-2" style="display:none">
+            <img id="cover-url-img" src="" alt="Превью"
+                 style="max-height:220px;max-width:160px;border-radius:8px;
+                        border:2px solid var(--c-border);object-fit:cover;
+                        box-shadow:4px 4px 0 var(--c-pink)">
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var csFile  = document.getElementById('cs_file');
+    var csUrl   = document.getElementById('cs_url');
+    var fileP   = document.getElementById('cover-file-panel');
+    var urlP    = document.getElementById('cover-url-panel');
+    var urlInp  = document.getElementById('cover_url');
+    var preview = document.getElementById('cover-url-preview');
+    var prevImg = document.getElementById('cover-url-img');
+
+    function toggle() {
+        if (csUrl.checked) {
+            fileP.style.display = 'none';
+            urlP.style.display  = '';
+        } else {
+            fileP.style.display = '';
+            urlP.style.display  = 'none';
+        }
+    }
+
+    csFile.addEventListener('change', toggle);
+    csUrl.addEventListener('change', toggle);
+
+    // If page loaded with cover_url pre-filled (e.g. form re-render after error)
+    if (urlInp.value) {
+        csUrl.checked = true;
+        toggle();
+        prevImg.src = urlInp.value;
+        preview.style.display = '';
+    }
+
+    // Live URL preview with debounce
+    var timer;
+    urlInp.addEventListener('input', function() {
+        clearTimeout(timer);
+        var url = this.value.trim();
+        if (!url) { preview.style.display = 'none'; return; }
+        timer = setTimeout(function() {
+            prevImg.onerror = function() { preview.style.display = 'none'; };
+            prevImg.onload  = function() { preview.style.display = ''; };
+            prevImg.src = url;
+        }, 600);
+    });
+})();
+</script>
+{% endmacro %}

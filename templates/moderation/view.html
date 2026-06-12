@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Рецензия на модерации — Электронная библиотека{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Рецензия</h2>
+            <a href="{{ url_for('moderation.index') }}" class="btn btn-outline-secondary btn-sm">
+                ← К списку
+            </a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Книга</dt>
+                    <dd class="col-sm-9">
+                        <a href="{{ url_for('books.view', book_id=review.book_id) }}">
+                            {{ review.book_title }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-3">Пользователь</dt>
+                    <dd class="col-sm-9">
+                        {{ review.last_name }} {{ review.first_name }}
+                        {% if review.middle_name %} {{ review.middle_name }}{% endif %}
+                    </dd>
+
+                    <dt class="col-sm-3">Оценка</dt>
+                    <dd class="col-sm-9">
+                        <span class="text-warning">
+                            {% for i in range(1, 6) %}
+                                {% if i <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                        ({{ review.rating }})
+                    </dd>
+
+                    <dt class="col-sm-3">Дата</dt>
+                    <dd class="col-sm-9 text-muted">
+                        {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </dd>
+
+                    <dt class="col-sm-3">Статус</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge bg-warning text-dark">{{ review.status_name }}</span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <h5>Текст рецензии</h5>
+        <div class="border rounded p-3 bg-light mb-4">
+            {{ review.text_html | safe }}
+        </div>
+
+        {% if review.status_name == 'На рассмотрении' %}
+        <div class="d-flex gap-3">
+            <form method="post" action="{{ url_for('moderation.reject', review_id=review.id) }}">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-x-circle me-1"></i>Отклонить
+                </button>
+            </form>
+            <form method="post" action="{{ url_for('moderation.approve', review_id=review.id) }}">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle me-1"></i>Одобрить
+                </button>
+            </form>
+        </div>
+        {% else %}
+            <p class="text-muted">Рецензия уже обработана.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

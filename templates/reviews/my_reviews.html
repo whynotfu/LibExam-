@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои рецензии — Электронная библиотека{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Мои рецензии</h2>
+
+{% if reviews %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Книга</th>
+                <th>Оценка</th>
+                <th>Статус</th>
+                <th>Дата</th>
+                <th>Текст</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for rev in reviews %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('books.view', book_id=rev.book_id) }}"
+                       class="text-decoration-none">{{ rev.book_title }}</a>
+                </td>
+                <td>
+                    <span class="text-warning">
+                        {% for i in range(1, 6) %}{% if i <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}
+                    </span>
+                    <span class="small text-muted">({{ rev.rating }} — {{ rating_labels[rev.rating] }})</span>
+                </td>
+                <td>
+                    {% if rev.status_name == 'Одобрена' %}
+                        <span class="badge bg-success">{{ rev.status_name }}</span>
+                    {% elif rev.status_name == 'Отклонена' %}
+                        <span class="badge bg-danger">{{ rev.status_name }}</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">{{ rev.status_name }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted small">{{ rev.created_at.strftime('%d.%m.%Y') }}</td>
+                <td>{{ rev.text | striptags | truncate(80) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="text-muted">Вы ещё не оставляли рецензий.</p>
+{% endif %}
+{% endblock %}

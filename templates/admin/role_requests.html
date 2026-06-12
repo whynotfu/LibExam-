@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Заявки на роль — Электронная библиотека{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Заявки на смену роли
+    {% if pending_count %}
+        <span class="badge bg-danger">{{ pending_count }}</span>
+    {% endif %}
+</h2>
+
+{% if requests %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Пользователь</th>
+                <th>Текущая роль</th>
+                <th>Запрашивает</th>
+                <th>Причина</th>
+                <th>Дата</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in requests %}
+            <tr>
+                <td class="text-muted">{{ loop.index }}</td>
+                <td>
+                    <div class="fw-semibold">{{ r.last_name }} {{ r.first_name }}{% if r.middle_name %} {{ r.middle_name }}{% endif %}</div>
+                    <div class="text-muted small">{{ r.login }}</div>
+                </td>
+                <td><span class="badge bg-secondary">{{ r.current_role }}</span></td>
+                <td><span class="badge bg-primary">{{ r.requested_role }}</span></td>
+                <td>{{ r.reason | truncate(60) }}</td>
+                <td class="text-muted small">{{ r.created_at.strftime('%d.%m.%Y') }}</td>
+                <td style="white-space:nowrap">
+                    <form method="post" action="{{ url_for('admin.approve_role', req_id=r.id) }}" class="d-inline">
+                        <button class="btn btn-sm btn-success">Одобрить</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.reject_role', req_id=r.id) }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger">Отклонить</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <div class="alert alert-info">Активных заявок нет.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Написать рецензию — {{ book.title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-1">Написать рецензию</h2>
+        <p class="text-muted mb-4">на книгу «{{ book.title }}»</p>
+
+        <form method="post">
+            <div class="mb-3">
+                <label for="rating" class="form-label">Оценка <span class="text-danger">*</span></label>
+                <select class="form-select" id="rating" name="rating" required>
+                    {% for value, label in rating_labels.items() | sort(reverse=True) %}
+                        <option value="{{ value }}"
+                            {% if form_data.get('rating')|string == value|string %}selected
+                            {% elif loop.first and not form_data.get('rating') %}selected{% endif %}>
+                            {{ value }} — {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="text" class="form-label">Текст рецензии <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="text" name="text" rows="8">{{ form_data.get('text', '') }}</textarea>
+                <div class="form-text">Поддерживается разметка Markdown.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send me-1"></i>Сохранить
+                </button>
+                <a href="{{ url_for('books.view', book_id=book.id) }}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script>
+    new EasyMDE({ element: document.getElementById('text'), spellChecker: false });
+</script>
+{% endblock %}

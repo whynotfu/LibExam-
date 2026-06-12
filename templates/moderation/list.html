@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Модерация рецензий — Электронная библиотека{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Модерация рецензий
+    <span class="badge bg-warning text-dark fs-6 align-middle">На рассмотрении</span>
+</h2>
+
+{% if reviews %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Книга</th>
+                <th>Пользователь</th>
+                <th>Оценка</th>
+                <th>Дата добавления</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for rev in reviews %}
+            <tr>
+                <td class="text-muted">{{ loop.index + (page - 1) * 10 }}</td>
+                <td>
+                    <a href="{{ url_for('books.view', book_id=rev.book_id) }}"
+                       class="text-decoration-none">{{ rev.book_title }}</a>
+                </td>
+                <td>
+                    {{ rev.last_name }} {{ rev.first_name }}
+                    {% if rev.middle_name %} {{ rev.middle_name }}{% endif %}
+                </td>
+                <td>
+                    <span class="text-warning">
+                        {% for i in range(1, 6) %}{% if i <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}
+                    </span>
+                </td>
+                <td class="text-muted small">{{ rev.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    <a href="{{ url_for('moderation.view', review_id=rev.id) }}"
+                       class="btn btn-sm btn-primary">Рассмотреть</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{# Пагинация #}
+{% if total_pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('moderation.index', page=page-1) }}">‹</a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('moderation.index', page=p) }}">{{ p }}</a>
+            </li>
+        {% endfor %}
+        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('moderation.index', page=page+1) }}">›</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+    <div class="alert alert-info">Рецензий для модерации нет.</div>
+{% endif %}
+{% endblock %}
